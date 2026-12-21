@@ -78,10 +78,6 @@ body.live-stage-mode{background:#18112c;color:#fff}body.live-stage-mode>header,b
 .draw-reset-buttons{display:grid;gap:10px}.draw-reset-buttons button{font-size:13px;white-space:normal;line-height:1.8}.draw-history-list{display:grid;gap:12px;margin:20px 0}.draw-history-list article{display:grid;gap:8px;padding:16px;border:1px solid var(--line);border-radius:12px}.draw-history-list code{overflow-wrap:anywhere;font-size:12px}.draw-cycle-label{font-size:14px!important;color:#ddff96!important}.draw-rerun-note{font-size:13px!important;max-width:650px;margin:10px auto 0!important}.monthly-code-list{display:grid;gap:8px;margin:12px 0;max-height:240px;overflow:auto}.monthly-code-list code{display:block;overflow-wrap:anywhere;word-break:break-all;padding:10px;background:#f1eafa;border-radius:8px;font-size:12px}
 
 </style>
-<style>
-.capacity-group{margin:18px 0}.capacity-group>.capacity-box{margin:0 0 12px}.capacity-remaining{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:2px solid #dc3545;background:#fff1f2;color:#b42332;border-radius:18px;padding:18px 20px}.capacity-remaining span{font-weight:700;font-size:17px}.capacity-remaining strong{font-size:clamp(23px,3vw,34px);font-weight:900}.capacity-schedule-note{font-size:12px!important;line-height:1.9!important;margin:10px 2px 0!important;color:#805158!important;min-height:0!important}.product-detail .capacity-remaining{padding:20px}@media(max-width:480px){.capacity-remaining{justify-content:center;text-align:center;padding:16px 12px}.capacity-remaining span{width:100%;font-size:16px}}
-.capacity-demo-disclosure{width:100%;font-size:16px!important;line-height:1.7!important;font-weight:700!important;color:#b42332!important;min-height:0!important;margin:0!important}.capacity-demo-rate{width:100%;font-size:14px!important;line-height:1.8!important;color:#9e2632!important;min-height:0!important;margin:0!important}.capacity-actual{font-size:14px!important;line-height:1.8!important;min-height:0!important;margin:12px 2px!important;color:#675b77!important}
-</style>
 </head>
 <body>
 <header><div class="container topbar"><a href="#home" class="brand"><span class="brand-mark">✦</span><span>شانس‌لند<small>SHANSLAND</small></span></a><nav id="nav" aria-label="منوی اصلی"></nav><div class="header-auth"><button id="account" class="account-btn" data-action="account">ورود</button><button id="signup" class="account-btn" data-action="auth" data-mode="signup">ثبت‌نام</button></div><button class="mobile-menu" data-action="menu" aria-label="باز و بسته کردن فهرست">☰</button></div></header>
@@ -153,46 +149,7 @@ function showModal(html){returnFocus=document.activeElement;$('#dialog-body').in
 function closeModal(){$('#modal').close();if(returnFocus?.isConnected)returnFocus.focus()}
 function empty(title,text,button=''){return `<div class="empty">${I('box')}<h2>${E(title)}</h2><p>${E(text)}</p>${button}</div>`}
 const phonePhoto="phone.webp";
-const CAPACITY_DEMO_START=Date.parse('2026-12-21T08:03:18.737Z');
-const CAPACITY_DEMO_STEPS={car:3,phone:2,home:1};
-function capacityDemoValue(p,total,now=Date.now()){
- const days=Math.max(0,Math.floor((now-CAPACITY_DEMO_START)/86400000));
- return Math.max(0,total-days*(CAPACITY_DEMO_STEPS[p.category]||0));
-}
-function capacity(p){
- const total=Number(p.capacity)||(p.catalog_key==='phone'||p.id==='sample-phone'?600:p.catalog_key==='home'||p.id==='sample-home'?250:0);
- if(!total)return '';
- const remaining=p.stock!=null&&Number.isFinite(Number(p.stock))?Math.max(0,Math.trunc(Number(p.stock))):null;
- const step=CAPACITY_DEMO_STEPS[p.category]||0;
- const simulated=capacityDemoValue(p,total);
- return `<div class="capacity-group" data-capacity-id="${E(p.id)}"><div class="capacity-box">ظرفیت کل ${total.toLocaleString('fa-IR')} نفر</div>${!p.demo&&step?`<div class="capacity-remaining" role="status" aria-live="polite"><span>ظرفیت نمایشی — آزمایشی</span><strong>${simulated.toLocaleString('fa-IR')} جایگاه</strong><p class="capacity-demo-disclosure">مستقل از تعداد ثبت‌نام‌ها</p><p class="capacity-demo-rate">هر ۲۴ ساعت ${step.toLocaleString('fa-IR')} واحد کاهش نمایشی؛ این عدد روی ثبت‌نام یا پرداخت اثر ندارد.</p></div>`:''}${!p.demo?`<p class="capacity-actual">ظرفیت واقعی قابل ثبت‌نام: <b>${remaining===null?'در حال دریافت':remaining.toLocaleString('fa-IR')+' نفر'}</b></p>`:''}</div>`;
-}
-function paintCapacity(){
- for(const el of document.querySelectorAll('[data-capacity-id]')){
-  const p=state.products.find(x=>x.id===el.dataset.capacityId);
-  if(p){const box=document.createElement('div');box.innerHTML=capacity(p);if(box.firstElementChild)el.replaceWith(box.firstElementChild);}
- }
-}
-let capacityRefreshBusy=false,capacityLastRefresh=0;
-async function refreshCapacity(){
- if(!configured||!state.ready||!state.client||document.hidden||capacityRefreshBusy||Date.now()-capacityLastRefresh<15000)return;
- capacityRefreshBusy=true;capacityLastRefresh=Date.now();
- try{
-  const {data,error}=await state.client.from('sl_products').select('id,stock,capacity,active').limit(200);
-  if(error||!Array.isArray(data))return;
-  const current=new Map(data.map(p=>[p.id,p]));
-  state.products=state.products.map(p=>current.has(p.id)?{...p,...current.get(p.id)}:p);
-  paintCapacity();
-  for(const button of document.querySelectorAll('[data-action="checkout"]')){
-   const p=state.products.find(x=>x.id===button.dataset.id);
-   if(p&&!p.demo){button.disabled=!p.active||p.stock<1;button.textContent=button.disabled?'ظرفیت تکمیل شده':'شرکت در قرعه‌کشی';}
-  }
- }catch{}finally{capacityRefreshBusy=false;}
-}
-setInterval(()=>{if(!document.hidden){paintCapacity();refreshCapacity();}},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){paintCapacity();refreshCapacity();}});
-window.addEventListener('focus',()=>{paintCapacity();refreshCapacity();});
-
+function capacity(p){if(p.capacity)return `<div class="capacity-box">ظرفیت ${Number(p.capacity).toLocaleString('fa-IR')} نفر</div>`;return (p.catalog_key==='phone'||p.id==='sample-phone')?'<div class="capacity-box">ظرفیت ۶۰۰ نفر</div>':(p.catalog_key==='home'||p.id==='sample-home')?'<div class="capacity-box">ظرفیت ۲۵۰ نفر</div>':''}
 function displayPrice(p){if(!p.demo)return money(p.price);return (p.catalog_key==='phone'||p.id==='sample-phone')?'۱ میلیون تومان':(p.catalog_key==='home'||p.id==='sample-home')?'۵۰۰ هزار تومان':money(p.price)}
 const homePhoto="washing-machine.webp";
 const carPhoto="car.webp";
