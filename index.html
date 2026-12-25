@@ -61,6 +61,7 @@ const SHANSLAND_CONFIG = {supabaseUrl:'https://hvwjmvvmwnyfidlojxfw.supabase.co'
 .capacity-row strong{white-space:nowrap}
 .capacity-remaining{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35)}
 .capacity-remaining>span{font-weight:700}
+.capacity-disclaimer{display:block;padding:0 10px;font-size:.8rem;line-height:1.6;font-weight:500;text-align:start;color:inherit}
 .product-picture:has(.phone-photo){height:auto;aspect-ratio:3/4;background:#151515}.product-picture img.phone-photo,.detail-picture img.phone-photo{padding:0;object-fit:contain}.product-card:has(.phone-photo) .product-body p{min-height:0;height:auto}.product-card:has(.phone-photo) .card-tag{display:none}.product-picture:has(.home-photo){height:auto;aspect-ratio:1;background:#f4effb}.product-picture img.home-photo{padding:16px;object-fit:contain}.product-card:has(.home-photo) .product-body p{min-height:0;height:auto}.product-card:has(.home-photo) .card-tag{display:none}.ticket-list,.messages{display:grid;gap:12px;margin:24px 0}.ticket-row{display:grid;gap:5px}.support-message{border-right:4px solid var(--violet);background:#f4effb}.reset-panel{margin-top:32px}.ticket-row small{overflow-wrap:anywhere}.header-auth{display:flex;align-items:center;gap:8px;min-width:0}.header-auth #signup{background:var(--violet);color:white}.header-auth [hidden]{display:none}.header-auth #account span{max-width:170px;overflow:hidden;text-overflow:ellipsis}@media(max-width:600px){.header-auth{gap:5px}.header-auth .account-btn{padding:8px 10px;font-size:12px}.header-auth #account span{max-width:120px}} .support-fab{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:18px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#6639dc;color:#fff;box-shadow:0 4px 18px #39207155;z-index:50;border:3px solid white}.support-fab svg{width:27px;height:27px}[data-mode="recover"],[data-mode="redeem"]{font-size:17px!important;font-weight:700;min-height:48px;padding:12px 16px!important}.mobile-menu{font-size:29px!important;min-width:46px;min-height:46px;border:1px solid #d9cbed;border-radius:12px;background:#f4effb;color:#5428c7;flex-shrink:0}@media(max-width:600px){.topbar{gap:10px}.container{padding-left:18px;padding-right:18px}.brand{font-size:22px}} 
 /* Monthly prize banner */
 .gift-banner.monthly-prizes{display:block;overflow:hidden;padding:0;background:#f3eef9;border-radius:24px}
@@ -193,9 +194,10 @@ function capacity(p) {
         <strong>${capacityNumberFormat.format(total)} نفر</strong>
       </div>
       <div class="capacity-row capacity-remaining">
-        <span>نمایشی</span>
+        <span>ظرفیت باقی‌مانده</span>
         <strong class="js-cap-remaining">${capacityNumberFormat.format(remaining)} نفر</strong>
       </div>
+      <small class="capacity-disclaimer">نمایشی</small>
     </div>
   `;
 }
